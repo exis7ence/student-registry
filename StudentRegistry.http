@@ -1,0 +1,73 @@
+@base = http://localhost:5111
+@parentId = 11111111-1111-4111-8111-111111111101
+@childId = 11111111-1111-4111-8111-111111111201
+
+### Список справочника
+GET {{base}}/api/groups
+
+### Создать запись справочника. Скопируйте id из ответа в parentId выше
+POST {{base}}/api/groups
+Content-Type: application/json
+
+{
+  "code": "IS-26",
+  "programName": "Веб-разработка",
+  "admissionYear": 2026
+}
+
+### Посмотреть запись справочника
+GET {{base}}/api/groups/{{parentId}}
+
+### Найти запись предметного реестра
+GET {{base}}/api/students?q=ST-2401
+
+### Создать запись предметного реестра. Скопируйте id из ответа в childId выше
+POST {{base}}/api/students
+Content-Type: application/json
+
+{
+  "recordNumber": "ST-DEMO-1",
+  "fullName": "Тестов Лев Иванович",
+  "email": "lev@example.test",
+  "phone": "+7 900 000-04-00",
+  "previousSchool": "Лицей № 2",
+  "qualification": "Аттестат о среднем общем образовании",
+  "graduationYear": 2025,
+  "status": "Active",
+  "studyGroupId": "{{parentId}}"
+}
+
+### Открыть карточку
+GET {{base}}/api/students/{{childId}}
+
+### Изменить запись
+PUT {{base}}/api/students/{{childId}}
+Content-Type: application/json
+
+{
+  "recordNumber": "ST-DEMO-1",
+  "fullName": "Тестов Лев Иванович",
+  "email": "lev@example.test",
+  "phone": "+7 900 000-04-00",
+  "previousSchool": "Лицей № 2",
+  "qualification": "Аттестат о среднем общем образовании",
+  "graduationYear": 2025,
+  "status": "AcademicLeave",
+  "studyGroupId": "{{parentId}}"
+}
+
+### Изменить запись справочника
+PUT {{base}}/api/groups/{{parentId}}
+Content-Type: application/json
+
+{
+  "code": "IS-26",
+  "programName": "Инженерия веб-приложений",
+  "admissionYear": 2026
+}
+
+### Удалить запись реестра. Используйте id созданной записи
+DELETE {{base}}/api/students/{{childId}}
+
+### Удалить запись справочника. Используйте id созданной записи
+DELETE {{base}}/api/groups/{{parentId}}

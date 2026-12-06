@@ -1,0 +1,81 @@
+@page "/"
+@inject CatalogClient Client
+
+<PageTitle>Реестр студентов</PageTitle>
+
+<Catalog TInput="StudentInput" TView="StudentView"
+         Resource="students" Title="Реестр студентов"
+         Description="Личные дела, учебные группы и сведения о предыдущем образовании."
+         AddLabel="Добавить студента" SearchHint="ФИО, номер дела, группа"
+         ItemId="item => item.Id" ItemName="item => item.FullName" ToInput="item => item.ToInput()" PrepareEditor="LoadReferencesAsync">
+    <Headers>
+        <th scope="col">ФИО</th>
+        <th scope="col">Номер личного дела</th>
+        <th scope="col">Учебная группа</th>
+        <th scope="col">Статус</th>
+    </Headers>
+    <Row Context="item">
+        <td><strong>@item.FullName</strong></td>
+        <td class="code">@item.RecordNumber</td>
+        <td class="code">@item.GroupCode</td>
+        <td><span class="status @item.Status.ToString().ToLowerInvariant()">@item.Status.Text()</span></td>
+    </Row>
+    <Details Context="item">
+        <dl class="facts">
+            <div><dt>Номер личного дела</dt><dd>@item.RecordNumber</dd></div>
+            <div><dt>Электронная почта</dt><dd>@item.Email</dd></div>
+            <div><dt>Телефон</dt><dd>@item.Phone</dd></div>
+            <div><dt>Оконченное учебное заведение</dt><dd>@item.PreviousSchool</dd></div>
+            <div><dt>Документ или квалификация</dt><dd>@item.Qualification</dd></div>
+            <div><dt>Год окончания</dt><dd>@item.GraduationYear</dd></div>
+            <div><dt>Статус</dt><dd>@item.Status.Text()</dd></div>
+            <div><dt>Учебная группа</dt><dd>@item.GroupCode</dd></div>
+        </dl>
+    </Details>
+    <Editor Context="input">
+        <label><span>Номер личного дела</span>
+            <InputText @bind-Value="input.RecordNumber" maxlength="24" />
+        </label>
+        <label><span>ФИО</span>
+            <InputText @bind-Value="input.FullName" maxlength="150" />
+        </label>
+        <label><span>Электронная почта</span>
+            <InputText @bind-Value="input.Email" maxlength="120" type="email" />
+        </label>
+        <label><span>Телефон</span>
+            <InputText @bind-Value="input.Phone" maxlength="30" type="tel" />
+        </label>
+        <label><span>Оконченное учебное заведение</span>
+            <InputText @bind-Value="input.PreviousSchool" maxlength="160" />
+        </label>
+        <label><span>Документ или квалификация</span>
+            <InputText @bind-Value="input.Qualification" maxlength="120" />
+        </label>
+        <label><span>Год окончания</span>
+            <InputNumber @bind-Value="input.GraduationYear" />
+        </label>
+        <label><span>Статус</span>
+            <InputSelect TValue="StudentStatus" @bind-Value="input.Status">
+                @foreach (var value in Enum.GetValues<StudentStatus>())
+                {
+                    <option value="@value">@value.Text()</option>
+                }
+            </InputSelect>
+        </label>
+        <label><span>Учебная группа</span>
+            <InputSelect TValue="Guid" @bind-Value="input.StudyGroupId">
+                <option value="@Guid.Empty">Выберите значение</option>
+                @foreach (var entry in references)
+                {
+                    <option value="@entry.Id">@entry.Code — @entry.ProgramName</option>
+                }
+            </InputSelect>
+        </label>
+    </Editor>
+</Catalog>
+
+@code {
+    private IReadOnlyList<StudyGroupView> references = [];
+
+    private async Task LoadReferencesAsync() => references = await Client.ListAsync<StudyGroupView>("groups");
+}

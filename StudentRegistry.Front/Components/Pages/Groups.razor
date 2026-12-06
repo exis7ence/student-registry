@@ -1,0 +1,37 @@
+@page "/groups"
+
+<PageTitle>Учебные группы</PageTitle>
+
+<Catalog TInput="StudyGroupInput" TView="StudyGroupView"
+         Resource="groups" Title="Учебные группы"
+         Description="Справочник учебных групп, программ и годов набора."
+         AddLabel="Создать группу" SearchHint="Шифр или программа"
+         ItemId="item => item.Id" ItemName="item => item.ProgramName" ToInput="item => item.ToInput()">
+    <Headers>
+        <th scope="col">Шифр группы</th>
+        <th scope="col">Образовательная программа</th>
+        <th scope="col">Год набора</th>
+    </Headers>
+    <Row Context="item">
+        <td class="code"><strong>@item.Code</strong></td>
+        <td>@item.ProgramName</td>
+        <td>@item.AdmissionYear</td>
+    </Row>
+    <Details Context="item">
+        <dl class="facts">
+            <div><dt>Шифр группы</dt><dd>@item.Code</dd></div>
+            <div><dt>Год набора</dt><dd>@item.AdmissionYear</dd></div>
+        </dl>
+    </Details>
+    <Editor Context="input">
+        <label><span>Шифр группы</span>
+            <InputText @bind-Value="input.Code" maxlength="24" />
+        </label>
+        <label><span>Образовательная программа</span>
+            <InputText @bind-Value="input.ProgramName" maxlength="120" />
+        </label>
+        <label><span>Год набора</span>
+            <InputNumber @bind-Value="input.AdmissionYear" />
+        </label>
+    </Editor>
+</Catalog>
